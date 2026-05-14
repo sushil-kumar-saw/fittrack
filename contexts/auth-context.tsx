@@ -44,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await new Promise(resolve => setTimeout(resolve, 500))
     
     const mockUser: User = {
-      id: 'demo_user',
+      id: email.toLowerCase().replace(/[^a-z0-9]/g, '_'),
       email,
       name: email.split('@')[0]
     }
@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await new Promise(resolve => setTimeout(resolve, 500))
     
     const mockUser: User = {
-      id: 'demo_user',
+      id: email.toLowerCase().replace(/[^a-z0-9]/g, '_'),
       email,
       name
     }

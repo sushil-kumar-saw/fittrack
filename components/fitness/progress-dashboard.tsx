@@ -10,8 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { ShieldCheck, Sparkles } from 'lucide-react'
 import { PROGRAMS, type Program, type ProgressRecord } from '@/lib/programs'
 
-// Demo users to test account data isolation
-const DEMO_USERS = ['account_1_john', 'account_2_sarah', 'account_3_mike']
+import { useAuth } from '@/contexts/auth-context'
 
 /**
  * Progress Dashboard Component
@@ -28,7 +27,8 @@ const DEMO_USERS = ['account_1_john', 'account_2_sarah', 'account_3_mike']
  * This ensures NO STALE DATA from a previous program is ever shown.
  */
 export function ProgressDashboard() {
-  const [currentUserId, setCurrentUserId] = useState(DEMO_USERS[0])
+  const { user } = useAuth()
+  const currentUserId = user?.id || 'guest'
   const [selectedProgram, setSelectedProgram] = useState<Program | null>(null)
   const [metrics, setMetrics] = useState<ProgressRecord[]>([])
   const [isLoading, setIsLoading] = useState(false)
@@ -44,7 +44,8 @@ export function ProgressDashboard() {
 
     try {
       const response = await fetch(
-        `/api/progress/${currentUserId}?program_type=${program.program_type}&program_id=${program.program_id}`
+        `/api/progress/${currentUserId}?program_type=${program.program_type}&program_id=${program.program_id}`,
+        { cache: 'no-store' }
       )
       
       const data = await response.json()
@@ -97,7 +98,6 @@ export function ProgressDashboard() {
     if (selectedProgram) {
       setMetrics([])
       fetchMetrics(selectedProgram)
-      toast.info(`Switched to user: ${currentUserId}`)
     }
   }, [currentUserId])
 
@@ -123,43 +123,13 @@ export function ProgressDashboard() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline" className="w-fit gap-1.5 px-3 py-1.5">
-            <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-            <span className="text-xs">User:</span>
-          </Badge>
-          <select 
-            className="text-xs rounded-md border border-input bg-background px-2 py-1"
-            value={currentUserId}
-            onChange={(e) => setCurrentUserId(e.target.value)}
-          >
-            {DEMO_USERS.map(u => (
-              <option key={u} value={u}>{u}</option>
-            ))}
-          </select>
-        </div>
+        <Badge variant="outline" className="w-fit gap-1.5 px-3 py-1.5">
+          <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+          <span className="text-xs">User: {user?.name || 'Guest'}</span>
+        </Badge>
       </div>
 
-      {/* Data Isolation Info Card */}
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 via-transparent to-transparent">
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-            </div>
-            <CardTitle className="text-base font-semibold">Data Isolation Active</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="pb-4">
-          <CardDescription className="text-sm leading-relaxed">
-            Strict data isolation using composite key 
-            <code className="mx-1 rounded bg-muted px-1.5 py-0.5 text-xs font-mono text-foreground">
-              (user_id, program_type, program_id, metric_name)
-            </code>. 
-            Switching programs shows only that program&apos;s metrics.
-          </CardDescription>
-        </CardContent>
-      </Card>
+
 
       {/* Program Selector */}
       <ProgramSelector
@@ -168,20 +138,7 @@ export function ProgressDashboard() {
         disabled={isLoading}
       />
 
-      {/* Active Program Indicator */}
-      {selectedProgram && (
-        <div className="flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/5 p-3 text-sm">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-500/10">
-            <span className="text-xs font-bold text-amber-600 dark:text-amber-400">!</span>
-          </div>
-          <span className="text-amber-700 dark:text-amber-300">
-            <strong>Viewing:</strong>{' '}
-            <code className="rounded bg-amber-500/10 px-1.5 py-0.5 font-mono text-xs">
-              {selectedProgram.program_type}/{selectedProgram.program_id}
-            </code>
-          </span>
-        </div>
-      )}
+
 
       {/* Two Column Layout for Form and List on larger screens */}
       <div className="grid gap-6 lg:grid-cols-2">

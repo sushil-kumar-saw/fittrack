@@ -1,4 +1,4 @@
-import { neon } from '@neondatabase/serverless';
+import { Client } from '@neondatabase/serverless';
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -14,29 +14,24 @@ async function initDb() {
     process.exit(1);
   }
 
+  const client = new Client(connectionString);
+
   try {
-    const sql = neon(connectionString);
+    await client.connect();
     const schemaPath = path.join(__dirname, 'schema.sql');
     const schemaSql = await fs.readFile(schemaPath, 'utf-8');
 
     console.log('Running schema migration...');
     
-    // Split the SQL file by semicolons to execute statements individually 
-    // (since some drivers don't like multiple statements at once)
-    const statements = schemaSql
-      .split(';')
-      .map(s => s.trim())
-      .filter(s => s.length > 0);
-
-    for (const statement of statements) {
-      await sql(statement);
-    }
+    await client.query(schemaSql);
     
     console.log('✅ Database initialized successfully!');
     console.log('You are now ready to run the app with PostgreSQL.');
   } catch (error) {
     console.error('❌ Error initializing database:', error);
     process.exit(1);
+  } finally {
+    await client.end();
   }
 }
 
