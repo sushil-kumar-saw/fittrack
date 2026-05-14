@@ -2,7 +2,6 @@
 
 import { DashboardTopHeader } from '@/components/dashboard/dashboard-top-header'
 import { StatCard, StatsGrid } from '@/components/dashboard/stat-card'
-import { ProgressDashboard } from '@/components/fitness/progress-dashboard'
 import { UpcomingActivities } from '@/components/calendar/upcoming-activities'
 import { Activity, Flame, Target, Dumbbell } from 'lucide-react'
 
@@ -63,9 +62,8 @@ export default function DashboardPage() {
             </StatsGrid>
           </section>
 
-          {/* Progress Tracker Section */}
-          <section className="grid gap-6 lg:grid-cols-[1fr_380px]">
-            <ProgressDashboard />
+          {/* Activities Section */}
+          <section className="grid gap-6">
             <UpcomingActivities />
           </section>
         </div>
